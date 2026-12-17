@@ -23,6 +23,27 @@ class RegressionTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(json.loads(result.stdout)["passed"], 3)
 
+    def test_source_order_is_ignored_but_extra_sources_fail(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cases = Path(directory) / "cases.jsonl"
+            predictions = Path(directory) / "predictions.jsonl"
+            case = {"id": "pair", "decision": "answer", "sources": ["a", "b"]}
+            cases.write_text(json.dumps(case) + "\n", encoding="utf-8")
+            prediction = {**case, "sources": ["b", "a"]}
+            predictions.write_text(json.dumps(prediction) + "\n", encoding="utf-8")
+            result = self.run_cli(cases, predictions)
+            self.assertEqual(result.returncode, 0)
+            self.assertEqual(json.loads(result.stdout)["passed"], 1)
+
+            prediction["sources"].append("c")
+            predictions.write_text(json.dumps(prediction) + "\n", encoding="utf-8")
+            result = self.run_cli(cases, predictions)
+            self.assertEqual(result.returncode, 1)
+            failure, = json.loads(result.stdout)["failures"]
+            self.assertEqual(failure["errors"], ["wrong_sources"])
+            self.assertEqual(failure["unexpected_sources"], ["c"])
+            self.assertEqual(failure["missing_sources"], [])
+
     def test_model_regression_and_missing_prediction(self):
         result = self.run_cli(EXAMPLES / "cases.jsonl", EXAMPLES / "regression.jsonl")
         self.assertEqual(result.returncode, 1)
