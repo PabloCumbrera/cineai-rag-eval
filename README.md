@@ -15,6 +15,14 @@ python -m unittest discover -s tests -v
 
 The synthetic demo has three passing cases. To see the failure report, replace `examples/predictions.jsonl` with `examples/regression.jsonl`; the command exits nonzero and explains each failure.
 
+Try the same release-year question in Spanish:
+
+```sh
+python -m cineai_eval examples/cases.es.jsonl examples/predictions.es.jsonl --pretty
+```
+
+The single case passes with the same `answer` decision and `glass-comet-2019` source as the English example. The evaluator compares the decision and source IDs for the matching case ID. It does not score the language of the query.
+
 ## Format
 
 One object per line, joined by unique `id`. Case files specify `decision` (`answer`, `clarify` or `abstain`) and `sources` (the complete set of accepted source IDs for this fixture). Prediction files use the same fields. A case may also include a `query` for context; it is not scored. Comparisons are exact and source order does not matter. Non-answer rows must have no sources. Invalid, duplicate or unmatched records are never silently skipped.
