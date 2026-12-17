@@ -23,6 +23,17 @@ python -m cineai_eval examples/cases.es.jsonl examples/predictions.es.jsonl --pr
 
 The single case passes with the same `answer` decision and `glass-comet-2019` source as the English example. The evaluator compares the decision and source IDs for the matching case ID. It does not score the language of the query.
 
+For a mixed-language run with a deliberate citation error, try:
+
+```sh
+python -m cineai_eval examples/cases.mixed.jsonl examples/predictions.mixed.jsonl --pretty
+```
+
+The English and Spanish cases pass. The Thai case cites a fictional re-screening
+record rather than the expected premiere record, so the command exits 1.
+After decoding the JSON report, the failing case ID and both citation IDs are
+preserved exactly. The dataset is synthetic and this is not a language-quality test.
+
 ## Use the exit status in CI
 
 Without a baseline, exit 1 means the evaluator ran but the predictions did not match the cases; exit 2 means the input was invalid or could not be read. Put the command in an `if` so the shell can distinguish the two even when CI enables `set -e`.
