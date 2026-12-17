@@ -89,19 +89,56 @@ def evaluate(cases, predictions):
     }
 
 
+def compare_baseline(cases, candidate_report, baseline_predictions):
+    """Report new or changed failures against a complete baseline snapshot."""
+    mismatch_missing = sorted(cases.keys() - baseline_predictions.keys())
+    mismatch_extra = sorted(baseline_predictions.keys() - cases.keys())
+    if mismatch_missing or mismatch_extra:
+        raise ValueError(
+            "baseline must cover exactly the current case IDs: "
+            f"missing={mismatch_missing!r}, unexpected={mismatch_extra!r}"
+        )
+    baseline_report = evaluate(cases, baseline_predictions)
+    before = {failure["id"]: failure for failure in baseline_report["failures"]}
+    after = {failure["id"]: failure for failure in candidate_report["failures"]}
+    new = [after[case_id] for case_id in sorted(after.keys() - before.keys())]
+    shared = sorted(before.keys() & after.keys())
+    changed = [
+        {"id": case_id, "before": before[case_id], "after": after[case_id]}
+        for case_id in shared if before[case_id] != after[case_id]
+    ]
+    return {
+        "ok": not new and not changed,
+        "baseline_failed_cases": baseline_report["failed_cases"],
+        "new_failures": new,
+        "changed_failures": changed,
+        "unchanged_failure_ids": [
+            case_id for case_id in shared if before[case_id] == after[case_id]
+        ],
+        "resolved_failure_ids": sorted(before.keys() - after.keys()),
+    }
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cases")
     parser.add_argument("predictions")
     parser.add_argument("--pretty", action="store_true", help="indent the JSON report")
+    parser.add_argument(
+        "--baseline", help="previous predictions JSONL; fail only on new or changed failures",
+    )
     args = parser.parse_args(argv)
     try:
-        report = evaluate(read_jsonl(args.cases), read_jsonl(args.predictions))
+        cases = read_jsonl(args.cases)
+        report = evaluate(cases, read_jsonl(args.predictions))
+        if args.baseline is not None:
+            report["comparison"] = compare_baseline(cases, report, read_jsonl(args.baseline))
     except (OSError, ValueError) as exc:
         print(f"cineai-eval: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(report, ensure_ascii=False, indent=2 if args.pretty else None))
-    return 0 if report["ok"] else 1
+    gate = report["comparison"] if args.baseline is not None else report
+    return 0 if gate["ok"] else 1
 
 
 if __name__ == "__main__":

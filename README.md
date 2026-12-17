@@ -33,6 +33,10 @@ One object per line, joined by unique `id`. Case files specify `decision` (`answ
 
 Exit codes: **0** all pass; **1** a decision, source set, or prediction ID differs; **2** input is unreadable or invalid. JSON output includes per-case failures and counts suitable for CI. Redirect stdout to save the report; input errors go to stderr.
 
+## Compare with a baseline
+
+Pass `--baseline previous.jsonl` to distinguish new or changed failures from unchanged ones. The baseline must cover exactly the same case IDs. The top-level `ok` still reports whether every case passed; in comparison mode, the exit code tracks `comparison.ok`. See the [regression workflow](docs/regression-workflow.md) for a runnable example.
+
 ## What this does not measure
 
 Matching the expected source IDs does not establish that the generated prose is correct or supported. Use these checks alongside human review or claim-level evaluation. The included catalog and predictions are synthetic, not a benchmark of any model. The next steps are in [ROADMAP.md](ROADMAP.md).
