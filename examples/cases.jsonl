@@ -1,0 +1,3 @@
+{"id":"known","query":"When was The Glass Comet released?","decision":"answer","sources":["glass-comet-2019"]}
+{"id":"ambiguous","query":"Who directed Blue Signal?","decision":"clarify","sources":[]}
+{"id":"absent","query":"What award did Orbit Bakery win?","decision":"abstain","sources":[]}

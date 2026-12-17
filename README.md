@@ -1,0 +1,32 @@
+# CineAI RAG Eval
+
+An offline Python CLI that checks whether a RAG assistant should answer, ask for clarification, or abstain, and whether its cited sources match your test fixture. It works with any model or retrieval stack that can export JSONL. No API key, account, model, or third-party dependency is needed.
+
+## Run it
+
+Requires Python 3.10+ and Git.
+
+```sh
+git clone https://github.com/PabloCumbrera/cineai-rag-eval.git
+cd cineai-rag-eval
+python -m cineai_eval examples/cases.jsonl examples/predictions.jsonl --pretty
+python -m unittest discover -s tests -v
+```
+
+The synthetic demo has three passing cases. To see the failure report, replace `examples/predictions.jsonl` with `examples/regression.jsonl`; the command exits nonzero and explains each failure.
+
+## Format
+
+One object per line, joined by unique `id`. Case files specify `decision` (`answer`, `clarify` or `abstain`) and `sources` (the complete set of accepted source IDs for this fixture). Prediction files use the same fields. A case may also include a `query` for context; it is not scored. Comparisons are exact and source order does not matter. Non-answer rows must have no sources. Invalid, duplicate or unmatched records are never silently skipped.
+
+```json
+{"id":"release-01","query":"When was the film released?","decision":"answer","sources":["film-01"]}
+```
+
+Exit codes: **0** all pass; **1** a decision, source set, or prediction ID differs; **2** input is unreadable or invalid. JSON output includes per-case failures and counts suitable for CI. Redirect stdout to save the report; input errors go to stderr.
+
+## What this does not measure
+
+Matching the expected source IDs does not establish that the generated prose is correct or supported. Use these checks alongside human review or claim-level evaluation. The included catalog and predictions are synthetic, not a benchmark of any model. The next steps are in [ROADMAP.md](ROADMAP.md).
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
