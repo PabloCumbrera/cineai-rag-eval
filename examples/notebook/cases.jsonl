@@ -1,0 +1,2 @@
+{"id":"ticket-cancellation","query":"¿Puedo cancelar mi entrada 90 minutos antes de la sesión?","decision":"answer","sources":["synthetic-cancellation-window"]}
+{"id":"unsupported-salary","query":"¿Cuál es el salario del director general de CineAI?","decision":"abstain","sources":[]}

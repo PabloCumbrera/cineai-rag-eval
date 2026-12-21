@@ -60,6 +60,10 @@ Exit codes: **0** all pass; **1** a decision, source set, or prediction ID diffe
 
 Pass `--baseline previous.jsonl` to distinguish new or changed failures from unchanged ones. The baseline must cover exactly the same case IDs. The top-level `ok` still reports whether every case passed; in comparison mode, the exit code tracks `comparison.ok`. See the [regression workflow](docs/regression-workflow.md) for a runnable example.
 
+## Replay a CineAI notebook result
+
+Use the [CineAI notebook adapter](docs/cineai-notebook-integration.md) to turn cited chunk IDs into predictions. The offline demo catches a regression where the assistant cites a chunk that was retrieved but is not the expected source.
+
 ## What this does not measure
 
 Matching the expected source IDs does not establish that the generated prose is correct or supported. Use these checks alongside human review or claim-level evaluation. The included catalog and predictions are synthetic, not a benchmark of any model. The next steps are in [ROADMAP.md](ROADMAP.md).
