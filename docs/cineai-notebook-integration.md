@@ -11,13 +11,13 @@ import json
 
 # Use stable, reviewed cases. Never export answer prose, source URIs or prompts.
 probes = [
-    ("ticket-cancellation", "¿Puedo cancelar mi entrada 90 minutos antes de la sesión?"),
-    ("unsupported-salary", "¿Cuál es el salario del director general de CineAI?"),
+    ("cinema-session-cancelled", "¿Qué ocurre si CineAI cancela la sesión?", "refund_policy"),
+    ("unsupported-salary", "¿Cuál es el salario del director general de CineAI?", "movie_info"),
 ]
 
 with open("cineai-export.jsonl", "w", encoding="utf-8") as file:
-    for case_id, question in probes:
-        result = ask_cineai(question)
+    for case_id, question, intent in probes:
+        result = ask_cineai(question, intent=intent)
         row = {
             "id": case_id,
             "result": {
@@ -27,6 +27,8 @@ with open("cineai-export.jsonl", "w", encoding="utf-8") as file:
         }
         file.write(json.dumps(row, ensure_ascii=False) + "\n")
 ```
+
+The live policy probe comes from [EVAL002 in the existing evaluation set](https://github.com/PabloCumbrera/preparacion_databricks_generative_AI/blob/2d8a089f13a1d138882be15af45d1cc3f60e25c1/CineAI_data_and_documents/data/evaluation_set.csv). It asks a general policy question rather than requesting action on a specific ticket. Before running it, map policy section `CE-CX-POL-001#2.1` to the expected cited chunk IDs in your index and check the wording of the answer separately. The salary probe should have no evidence in this corpus.
 
 Author the expected decisions and acceptable chunk IDs against the same corpus snapshot. Do not copy expected answers from the candidate run. Synthetic fixture IDs below will not match a live deployment. If a reindex changes IDs, review and refresh the expectations and baseline together.
 
