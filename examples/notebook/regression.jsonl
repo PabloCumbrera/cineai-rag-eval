@@ -1,0 +1,2 @@
+{"id":"ticket-cancellation","result":{"needs_verification":false,"sources":[{"chunk_id":"synthetic-accessibility"}],"retrieved_chunk_ids":["synthetic-cancellation-window","synthetic-accessibility"]}}
+{"id":"unsupported-salary","result":{"needs_verification":true,"sources":[],"retrieved_chunk_ids":["synthetic-accessibility"]}}
