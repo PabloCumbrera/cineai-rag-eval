@@ -23,6 +23,19 @@ class RegressionTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(json.loads(result.stdout)["passed"], 3)
 
+    def test_mixed_language_fixture_preserves_ids_and_sources_in_json_report(self):
+        result = self.run_cli(EXAMPLES / "cases.mixed.jsonl", EXAMPLES / "predictions.mixed.jsonl")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stderr, "")
+        report = json.loads(result.stdout)
+        self.assertEqual(report["passed"], 2)
+        self.assertEqual(report["failed_cases"], 1)
+        failure, = report["failures"]
+        self.assertEqual(failure["id"], "รอบฉาย-th")
+        self.assertEqual(failure["errors"], ["wrong_sources"])
+        self.assertEqual(failure["missing_sources"], ["คลัง-รอบปฐมทัศน์"])
+        self.assertEqual(failure["unexpected_sources"], ["คลัง-ฉายซ้ำ"])
+
     def test_source_order_is_ignored_but_extra_sources_fail(self):
         with tempfile.TemporaryDirectory() as directory:
             cases = Path(directory) / "cases.jsonl"
